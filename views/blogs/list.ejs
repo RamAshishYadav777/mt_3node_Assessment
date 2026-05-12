@@ -1,0 +1,42 @@
+<h1>Community Blogs</h1>
+<p style="color: #94a3b8; margin-bottom: 2rem;">Read stories from our members</p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem;">
+    <% blogs.forEach(blog => { %>
+        <div style="background: var(--card); border-radius: 12px; overflow: hidden; transition: 0.3s; border: 1px solid rgba(255,255,255,0.05);" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+            <div style="height: 200px; background: url('/uploads/<%= blog.image %>') center/cover;"></div>
+            <div style="padding: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.8rem;">
+                    <div style="width: 24px; height: 24px; background: var(--primary); border-radius: 50%;"></div>
+                    <span style="font-size: 0.8rem; color: #94a3b8;">By <%= blog.author.name %></span>
+                </div>
+                <h3 style="margin: 0 0 1rem 0;"><%= blog.title %></h3>
+                <p style="color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; height: 4.8rem; overflow: hidden;"><%= blog.content %></p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                    <a href="/blogs/<%= blog._id %>" class="btn" style="background: rgba(255,255,255,0.1); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 8px;">Read More</a>
+                    
+                    <% if (user && (user.role === 'Admin' || user.role === 'Super Admin')) { %>
+                        <button onclick="hideBlog('<%= blog._id %>')" style="background: #ef4444; padding: 0.5rem 1rem; font-size: 0.8rem; border-radius: 8px;">Hide Blog</button>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    <% }) %>
+</div>
+
+<script>
+    async function hideBlog(id) {
+        if (!confirm('Are you sure you want to hide this blog? It will no longer be visible to the public.')) return;
+        try {
+            const res = await fetch(`/api/blogs/${id}`, { method: 'DELETE' });
+            const result = await res.json();
+            if (result.success) {
+                window.location.reload();
+            } else {
+                showToast(result.message, 'error');
+            }
+        } catch (err) {
+            showToast('Error hiding blog', 'error');
+        }
+    }
+</script>

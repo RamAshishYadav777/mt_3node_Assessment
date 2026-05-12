@@ -1,0 +1,75 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Manage All Blogs (<%= blogs.length %>)</h1>
+    <p style="color: #94a3b8;">Full content oversight (Admin Only)</p>
+</div>
+
+<div style="background: var(--card); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; backdrop-filter: blur(10px);">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="background: rgba(255,255,255,0.05);">
+                <th style="padding: 1rem;">Blog</th>
+                <th style="padding: 1rem;">Author</th>
+                <th style="padding: 1rem;">Status</th>
+                <th style="padding: 1rem;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% blogs.forEach(blog => { %>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <img src="/uploads/<%= blog.image %>" style="width: 40px; height: 40px; border-radius: 6px; object-fit: cover;">
+                            <span><%= blog.title %></span>
+                        </div>
+                    </td>
+                    <td style="padding: 1rem;"><%= blog.author ? blog.author.name : 'Unknown' %></td>
+                    <td style="padding: 1rem;">
+                        <% if (blog.isDeleted) { %>
+                            <span style="background: rgba(239, 68, 68, 0.2); color: #f87171; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; border: 1px solid rgba(239, 68, 68, 0.3);">Hidden</span>
+                        <% } else { %>
+                            <span style="background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem; border: 1px solid rgba(34, 197, 94, 0.3);">Visible</span>
+                        <% } %>
+                    </td>
+                    <td style="padding: 1rem;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <% if (blog.isDeleted) { %>
+                                <button onclick="restoreBlog('<%= blog._id %>')" style="background: #22c55e; padding: 0.4rem 0.8rem; font-size: 0.8rem;">Unhide</button>
+                            <% } else { %>
+                                <button onclick="hideBlog('<%= blog._id %>')" style="background: #eab308; padding: 0.4rem 0.8rem; font-size: 0.8rem; color: black;">Hide</button>
+                            <% } %>
+                            <button onclick="hardDeleteBlog('<%= blog._id %>')" style="background: #ef4444; padding: 0.4rem 0.8rem; font-size: 0.8rem;">Delete Forever</button>
+                        </div>
+                    </td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    async function hideBlog(id) {
+        if (!confirm('Are you sure you want to hide this blog?')) return;
+        try {
+            const res = await fetch(`/api/blogs/${id}`, { method: 'DELETE' });
+            const result = await res.json();
+            if (result.success) window.location.reload();
+        } catch (err) { showToast('Error hiding blog', 'error'); }
+    }
+
+    async function restoreBlog(id) {
+        try {
+            const res = await fetch(`/api/blogs/${id}/restore`, { method: 'PATCH' });
+            const result = await res.json();
+            if (result.success) window.location.reload();
+            else showToast(result.message, 'error');
+        } catch (err) { showToast('Error restoring blog', 'error'); }
+    }
+</script>
+
+<!-- Debug Section -->
+<div style="margin-top: 5rem; opacity: 0.3; font-size: 0.7rem;">
+    <details>
+        <summary>Debug: Raw Database Data</summary>
+        <pre><%= JSON.stringify(blogs, null, 2) %></pre>
+    </details>
+</div>

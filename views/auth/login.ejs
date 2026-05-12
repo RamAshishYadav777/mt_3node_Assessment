@@ -1,0 +1,49 @@
+<div style="max-width: 400px; margin: 4rem auto; background: var(--card); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+    <h2 style="margin-top: 0;">Welcome Back</h2>
+    <p style="color: #94a3b8; font-size: 0.9rem;">Please enter your details</p>
+    
+    <div id="login-error" class="flash error" style="display: none;"></div>
+
+    <form id="login-form">
+        <label>Email Address</label>
+        <input type="email" name="email" id="email" required placeholder="Your Email">
+        
+        <label>Password</label>
+        <input type="password" name="password" id="password" required placeholder="Your Password">
+        
+        <button type="submit" style="width: 100%; margin-top: 1rem;">Login</button>
+    </form>
+    
+    <p style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem;">
+        Don't have an account? <a href="/register" style="color: var(--primary);">Register here</a>
+    </p>
+</div>
+
+<script>
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const errorDiv = document.getElementById('login-error');
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const result = await res.json();
+
+            if (result.success) {
+                // Redirect to public blog feed
+                window.location.href = '/blogs';
+            } else {
+                errorDiv.textContent = result.message;
+                errorDiv.style.display = 'block';
+            }
+        } catch (err) {
+            errorDiv.textContent = 'Server error occurred';
+            errorDiv.style.display = 'block';
+        }
+    });
+</script>

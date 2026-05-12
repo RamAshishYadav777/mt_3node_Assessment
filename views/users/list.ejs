@@ -1,0 +1,60 @@
+<h1>Manage Platform Users</h1>
+<p style="color: #94a3b8; margin-bottom: 2rem;">Administrator access only</p>
+
+<div style="background: var(--card); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); overflow: hidden;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="background: rgba(255,255,255,0.05);">
+                <th style="padding: 1rem;">Profile</th>
+                <th style="padding: 1rem;">Name</th>
+                <th style="padding: 1rem;">Email</th>
+                <th style="padding: 1rem;">Role</th>
+                <th style="padding: 1rem;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% users.forEach(user => { 
+                let roleColor = 'rgba(255,255,255,0.1)';
+                if (user.role === 'Super Admin') roleColor = '#a855f7';
+                else if (user.role === 'Admin') roleColor = '#6366f1';
+            %>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); --role-bg: <%= roleColor %>;">
+                    <td style="padding: 1rem;">
+                        <img src="/uploads/<%= user.profileImage %>" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                    </td>
+                    <td style="padding: 1rem;"><%= user.name %></td>
+                    <td style="padding: 1rem;"><%= user.email %></td>
+                    <td style="padding: 1rem;">
+                        <span style="background: var(--role-bg); padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.75rem;">
+                            <%= user.role %>
+                        </span>
+                    </td>
+                    <td style="padding: 1rem;">
+                        <% if (user.role !== 'Super Admin') { %>
+                            <button onclick="deleteUser('<%= user._id %>')" style="background: #ef4444; padding: 0.4rem 0.8rem; font-size: 0.8rem;">Delete</button>
+                        <% } else { %>
+                            <span style="color: #94a3b8; font-size: 0.8rem;">Protected</span>
+                        <% } %>
+                    </td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    async function deleteUser(id) {
+        if (!confirm('Are you sure you want to delete this user? All their data will be removed.')) return;
+        try {
+            const res = await fetch(`/api/users/${id}`, { method: 'DELETE' });
+            const result = await res.json();
+            if (result.success) {
+                window.location.reload();
+            } else {
+                showToast(result.message, 'error');
+            }
+        } catch (err) {
+            showToast('Error deleting user', 'error');
+        }
+    }
+</script>

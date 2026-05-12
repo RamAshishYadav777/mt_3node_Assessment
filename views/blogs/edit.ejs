@@ -1,0 +1,51 @@
+<div style="max-width: 700px; margin: 2rem auto; background: var(--card); padding: 2.5rem; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);">
+    <h2>Edit Blog</h2>
+    <p style="color: #94a3b8; margin-bottom: 2rem;">Update your existing content</p>
+
+    <form id="edit-blog-form">
+        <label>Blog Title</label>
+        <input type="text" name="title" id="title" required value="<%= blog.title %>" placeholder="Your Title">
+
+        <label>Current Image</label>
+        <div style="margin-bottom: 1rem;">
+            <img src="/uploads/<%= blog.image %>" style="width: 150px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+        </div>
+
+        <label>Replace Image (Optional)</label>
+        <input type="file" name="image" id="image">
+
+        <label>Content</label>
+        <textarea name="content" id="content" required rows="10" placeholder="Your Content" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.8rem; border-radius: 6px; color: white; width: 100%; box-sizing: border-box; margin-bottom: 1rem;"><%= blog.content %></textarea>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <a href="/dashboard" class="btn" style="background: rgba(255,255,255,0.1); flex: 1; text-align: center;">Cancel</a>
+            <button type="submit" style="flex: 2;">Update Blog</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('edit-blog-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData();
+        formData.append('title', document.getElementById('title').value);
+        formData.append('content', document.getElementById('content').value);
+        const imageFile = document.getElementById('image').files[0];
+        if (imageFile) formData.append('image', imageFile);
+
+        try {
+            const res = await fetch('/api/blogs/<%= blog._id %>', {
+                method: 'PUT',
+                body: formData
+            });
+            const result = await res.json();
+            if (result.success) {
+                window.location.href = '/dashboard';
+            } else {
+                showToast(result.message, 'error');
+            }
+        } catch (err) {
+            showToast('Error updating blog', 'error');
+        }
+    });
+</script>

@@ -1,0 +1,57 @@
+<div style="max-width: 600px; margin: 2rem auto; background: var(--card); padding: 2.5rem; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);">
+    <h2>My Profile</h2>
+    <p style="color: #94a3b8; margin-bottom: 2rem;">Update your personal information</p>
+
+    <div id="profile-success" class="flash success" style="display: none;"></div>
+    <div id="profile-error" class="flash error" style="display: none;"></div>
+
+    <form id="profile-form">
+        <label>Full Name</label>
+        <input type="text" name="name" id="name" required value="<%= user.name %>" placeholder="Your Name">
+
+        <label>Email Address</label>
+        <input type="email" name="email" id="email" required value="<%= user.email %>" placeholder="Your Email">
+
+        <label>Current Profile Image</label>
+        <div style="margin-bottom: 1rem;">
+            <img src="/uploads/<%= user.profileImage %>" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary);">
+        </div>
+
+        <label>Change Profile Image (Optional)</label>
+        <input type="file" name="profileImage" id="profileImage">
+
+        <button type="submit" style="width: 100%; margin-top: 1rem;">Update Profile</button>
+    </form>
+</div>
+
+<script>
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData();
+        formData.append('name', document.getElementById('name').value);
+        formData.append('email', document.getElementById('email').value);
+        const imageFile = document.getElementById('profileImage').files[0];
+        if (imageFile) formData.append('profileImage', imageFile);
+
+        const successDiv = document.getElementById('profile-success');
+        const errorDiv = document.getElementById('profile-error');
+
+        try {
+            const res = await fetch('/api/auth/profile', {
+                method: 'PUT',
+                body: formData
+            });
+            const result = await res.json();
+
+            if (result.success) {
+                showToast(result.message, 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast(result.message, 'error');
+            }
+        } catch (err) {
+            errorDiv.textContent = 'Server error occurred';
+            errorDiv.style.display = 'block';
+        }
+    });
+</script>

@@ -1,0 +1,21 @@
+<div style="max-width: 900px; margin: 0 auto;">
+    <a href="/blogs" style="color: #94a3b8; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 2rem;">
+        ← Back to all blogs
+    </a>
+
+    <div style="height: 450px; background: url('/uploads/<%= blog.image %>') center/cover; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); margin-bottom: 3rem;"></div>
+
+    <div style="padding: 0 1rem;">
+        <h1 style="font-size: 3rem; margin-bottom: 1rem; line-height: 1.2;"><%= blog.title %></h1>
+        
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 3rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1.5rem;">
+            <div style="width: 48px; height: 48px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%;"></div>
+            <div>
+                <div style="font-weight: 600;"><%= blog.author.name %></div>
+                <div style="color: #94a3b8; font-size: 0.85rem;"><%= new Date(blog.createdAt).toLocaleDateString() %></div>
+            </div>
+        </div>
+
+        <div style="line-height: 1.8; font-size: 1.15rem; color: #e2e8f0; white-space: pre-wrap;"><%= blog.content %></div>
+    </div>
+</div>

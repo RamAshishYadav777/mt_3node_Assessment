@@ -1,0 +1,64 @@
+<div style="max-width: 400px; margin: 4rem auto; background: var(--card); padding: 2rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+    <h2 style="margin-top: 0;">Join Us</h2>
+    <p style="color: #94a3b8; font-size: 0.9rem;">Create your account today</p>
+    
+    <div id="register-error" class="flash error" style="display: none;"></div>
+
+    <form id="register-form">
+        <label>Full Name</label>
+        <input type="text" name="name" id="name" required placeholder="Your Name">
+        
+        <label>Email Address</label>
+        <input type="email" name="email" id="email" required placeholder="Your Email">
+        
+        <label>Password</label>
+        <input type="password" name="password" id="password" required placeholder="Your Password">
+
+        <label>Profile Image (Optional)</label>
+        <input type="file" name="profileImage" id="profileImage">
+
+        <label>Account Type</label>
+        <select name="role" id="role" style="background: #1e293b; border: 1px solid var(--border); padding: 1rem; border-radius: 10px; color: white; width: 100%; box-sizing: border-box; margin-bottom: 1.5rem; cursor: pointer;">
+            <option value="User" style="background: #1e293b; color: white;">User</option>
+            <option value="Admin" style="background: #1e293b; color: white;">Admin</option>
+        </select>
+        
+        <button type="submit" style="width: 100%; margin-top: 0.5rem;">Register</button>
+    </form>
+    <p style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem;">
+        Already have an account? <a href="/login" style="color: var(--primary);">Login here</a>
+    </p>
+</div>
+
+<script>
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData();
+        formData.append('name', document.getElementById('name').value);
+        formData.append('email', document.getElementById('email').value);
+        formData.append('password', document.getElementById('password').value);
+        formData.append('role', document.getElementById('role').value);
+        const imageFile = document.getElementById('profileImage').files[0];
+        if (imageFile) formData.append('profileImage', imageFile);
+
+        const errorDiv = document.getElementById('register-error');
+
+        try {
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await res.json();
+
+            if (result.success) {
+                window.location.href = '/login';
+            } else {
+                errorDiv.textContent = result.message;
+                errorDiv.style.display = 'block';
+            }
+        } catch (err) {
+            errorDiv.textContent = 'Server error occurred';
+            errorDiv.style.display = 'block';
+        }
+    });
+</script>

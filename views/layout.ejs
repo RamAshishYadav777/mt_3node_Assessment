@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | Blog.In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --bg: #0b0f1a;
+            --card: rgba(23, 32, 53, 0.7);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #f8fafc;
+        }
+        body {
+            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* Animated Background Orbs */
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(100px);
+            opacity: 0.15;
+            animation: move 20s infinite alternate;
+        }
+        body::before { background: var(--primary); top: -100px; right: -100px; }
+        body::after { background: var(--secondary); bottom: -100px; left: -100px; animation-delay: -5s; }
+        
+        @keyframes move { from { transform: translate(0,0); } to { transform: translate(100px, 100px); } }
+
+        nav {
+            backdrop-filter: blur(20px);
+            background: rgba(11, 15, 26, 0.85);
+            padding: 0.7rem 10%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo { 
+            font-size: 1.6rem; 
+            font-weight: 600; 
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #fff 40%, var(--primary)); 
+            -webkit-background-clip: text; 
+            background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .nav-links a { 
+            color: rgba(255,255,255,0.6); 
+            text-decoration: none; 
+            font-size: 0.9rem; 
+            font-weight: 400;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.02);
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .nav-links a:hover { 
+            color: white !important; 
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .nav-blogs { border-color: rgba(99, 102, 241, 0.4) !important; color: #818cf8 !important; }
+        .nav-profile { border-color: rgba(34, 197, 94, 0.4) !important; color: #4ade80 !important; }
+        .nav-dashboard { border-color: rgba(245, 158, 11, 0.4) !important; color: #fbbf24 !important; }
+        .nav-users { border-color: rgba(168, 85, 247, 0.4) !important; color: #c084fc !important; }
+
+        .nav-blogs:hover { background: rgba(99, 102, 241, 0.15) !important; border-color: #818cf8 !important; }
+        .nav-profile:hover { background: rgba(34, 197, 94, 0.15) !important; border-color: #4ade80 !important; }
+        .nav-dashboard:hover { background: rgba(245, 158, 11, 0.15) !important; border-color: #fbbf24 !important; }
+        .nav-users:hover { background: rgba(168, 85, 247, 0.15) !important; border-color: #c084fc !important; }
+        .nav-auth-btn {
+            background: rgba(99, 102, 241, 0.1) !important;
+            border: 1px solid rgba(99, 102, 241, 0.3) !important;
+            color: white !important;
+        }
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.3rem 0.3rem 0.3rem 1rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            margin-left: 1rem;
+        }
+        .nav-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid var(--primary);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 3rem 5%; }
+        
+        .flash { 
+            padding: 1.2rem; 
+            border-radius: 12px; 
+            margin-bottom: 2rem; 
+            backdrop-filter: blur(10px);
+            animation: slideDown 0.6s cubic-bezier(0.23, 1, 0.32, 1); 
+        }
+        .success { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); color: #4ade80; }
+        .error { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; }
+        
+        @keyframes slideDown { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        button, .btn { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+            border: none; 
+            color: white; 
+            padding: 0.7rem 1.8rem; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-weight: 600;
+            transition: 0.4s; 
+            text-decoration: none; 
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+        button:hover, .btn:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+            filter: brightness(1.2);
+        }
+        
+        input, textarea, select { 
+            background: rgba(255,255,255,0.03); 
+            border: 1px solid var(--border); 
+            padding: 1rem; 
+            border-radius: 10px; 
+            color: white; 
+            width: 100%; 
+            box-sizing: border-box; 
+            margin-bottom: 1.5rem; 
+            transition: 0.3s;
+        }
+        input:focus { 
+            outline: none; 
+            border-color: var(--primary); 
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+        h1, h2, h3 { font-weight: 600; letter-spacing: -0.5px; }
+        .nav-links a.active {
+            color: white;
+            background: rgba(255,255,255,0.08);
+            box-shadow: inset 0 0 15px rgba(255,255,255,0.05);
+        }
+        .role-badge {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: 0.15rem 0.5rem;
+            border-radius: 20px;
+            background: var(--primary);
+            color: white;
+            margin-left: 0.5rem;
+        }
+        .admin-badge { background: var(--secondary); }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">Blog.In</div>
+        <div class="nav-links">
+            <a href="/blogs" class="nav-blogs">Blogs</a>
+            <% if (user) { %>
+                <a href="/profile" class="nav-profile">Profile</a>
+                <% if (user.role === 'User') { %>
+                    <a href="/dashboard" class="nav-dashboard">Dashboard</a>
+                <% } %>
+                <% if (user.role === 'Admin' || user.role === 'Super Admin') { %>
+                    <a href="/users" class="nav-users">Users</a>
+                    <a href="/blogs/manage" class="nav-blogs">Manage Blogs</a>
+                <% } %>
+                <div class="user-pill">
+                    <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                        <span style="font-size: 0.85rem; font-weight: 600;"><%= user.name.split(' ')[0] %></span>
+                        <span class="role-badge <%= (user.role === 'Admin' || user.role === 'Super Admin') ? 'admin-badge' : '' %>">
+                            <%= user.role %>
+                        </span>
+                    </div>
+                    <img src="/uploads/<%= user.profileImage %>" class="nav-avatar">
+                </div>
+                <a href="#" onclick="logoutUser()" style="color: #f87171; font-weight: 600; margin-left: 0.5rem;">Logout</a>
+            <% } else { %>
+                <a href="/login" class="nav-auth-btn">Login</a>
+                <a href="/register" class="nav-auth-btn" style="background: var(--primary) !important;">Register</a>
+            <% } %>
+        </div>
+    </nav>
+
+    <div class="container">
+        <% if (success_msg != '') { %>
+            <div class="flash success"><%= success_msg %></div>
+        <% } %>
+        <% if (error_msg != '') { %>
+            <div class="flash error"><%= error_msg %></div>
+        <% } %>
+        <% if (error != '') { %>
+            <div class="flash error"><%= error %></div>
+        <% } %>
+        
+        <%- body %>
+    </div>
+
+    <script>
+        function showToast(text, type = 'success') {
+            Toastify({
+                text: text,
+                duration: 3000,
+                gravity: "top",
+                position: "right",
+                style: {
+                    background: type === 'success' ? "linear-gradient(to right, #00b09b, #96c93d)" : "linear-gradient(to right, #ff5f6d, #ffc371)",
+                    borderRadius: "10px",
+                    boxShadow: "0 10px 20px rgba(0,0,0,0.2)"
+                }
+            }).showToast();
+        }
+
+        // Auto hide
+        setTimeout(() => {
+            const flashes = document.querySelectorAll('.flash');
+            flashes.forEach(f => f.style.display = 'none');
+        }, 4000);
+
+        async function logoutUser() {
+            try {
+                const res = await fetch('/api/auth/logout');
+                const result = await res.json();
+                if (result.success) {
+                    window.location.href = '/login';
+                }
+            } catch (err) {
+                console.error('Logout failed');
+            }
+        }
+    </script>
+</body>
+</html>
